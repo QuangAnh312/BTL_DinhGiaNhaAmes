@@ -1,125 +1,100 @@
-# 1. Cấu trúc mới của thư mục `03_SourceCode/`
+# Tài liệu Kỹ thuật: Cấu trúc Mã nguồn & Pipeline Tiền xử lý (Đã chốt 25/11)
+
+Tài liệu mô tả cấu trúc thư mục hiện hành trong `03_SourceCode/`, chiến lược tiền xử lý dữ liệu đã chốt theo `docs/Bien_ban_hop_25_11.md` và hướng dẫn vận hành mã nguồn.
+
+---
+
+## 1. Cấu trúc thư mục `03_SourceCode/`
 
 ```text
 03_SourceCode/
-├── train/                                  # [MỚI] Thư mục chứa code huấn luyện mô hình
-│   ├── train_demo.py                       # So sánh 7 mô hình qua 5-Fold CV & xuất joblib
-│   └── train_all_models.py                 # Huấn luyện toàn bộ 7 mô hình, xuất CSV và đồ thị
-├── output/                                 # [MỚI] Thư mục chứa các file kết quả và sơ đồ
-│   ├── GiaNha_Dummy.csv                    # Kết quả dự đoán mô hình Dummy Baseline
-│   ├── GiaNha_Ridge.csv                    # Kết quả dự đoán mô hình Ridge Regression
-│   ├── GiaNha_Lasso.csv                    # Kết quả dự đoán mô hình Lasso Regression (Tối ưu)
-│   ├── GiaNha_KNN.csv                      # Kết quả dự đoán mô hình K-Nearest Neighbors
-│   ├── GiaNha_DecisionTree.csv             # Kết quả dự đoán mô hình Decision Tree
-│   ├── GiaNha_RandomForest.csv             # Kết quả dự đoán mô hình Random Forest
-│   ├── GiaNha_HistGB.csv                   # Kết quả dự đoán mô hình HistGradientBoosting
-│   ├── GiaNha_DuDoan.csv                   # Kết quả suy luận dữ liệu mới từ predict.py
-│   └── plots/                              # Sơ đồ đánh giá 4 góc trực quan (.png)
-│       ├── DanhGia_Dummy.png
-│       ├── DanhGia_Ridge.png
-│       ├── DanhGia_Lasso.png
-│       ├── DanhGia_KNN.png
-│       ├── DanhGia_DecisionTree.png
-│       ├── DanhGia_RandomForest.png
-│       └── DanhGia_HistGB.png
-├── notebooks/                              # Thư mục Notebooks
-│   ├── 01_EDA_Preprocessing.ipynb          # Notebook khám phá & tiền xử lý EDA
-│   ├── 02_Modeling_Evaluation.ipynb         # Notebook mô hình hóa tổng hợp
-│   └── train_models/                       # [MỚI] 7 Notebook huấn luyện riêng từng mô hình
-│       ├── 01_Train_Dummy.ipynb
-│       ├── 02_Train_Ridge.ipynb
-│       ├── 03_Train_Lasso.ipynb
-│       ├── 04_Train_KNN.ipynb
-│       ├── 05_Train_DecisionTree.ipynb
-│       ├── 06_Train_RandomForest.ipynb
-│       └── 07_Train_HistGB.ipynb
-├── train_notebooks -> notebooks/train_models # Phím tắt liên kết nhanh đến các notebook train
+├── .flake8                                 # Cấu hình kiểm tra chuẩn PEP8 (max-line-length=88)
+├── README.md                               # Hướng dẫn cài đặt và chạy mã nguồn
+├── requirements.txt                        # Thư viện Python cố định phiên bản cho nhóm
+├── predict.py                              # CLI & API suy luận giá nhà từ mô hình .joblib
+├── app/
+│   └── app.py                              # Giao diện demo Streamlit
 ├── data/
-│   ├── raw/train.csv                       # Tập dữ liệu gốc 1460 dòng
-│   └── processed/test_ids.csv              # Danh sách 292 ID tập test cố định của nhóm
+│   ├── README.md                           # Hướng dẫn tải dữ liệu Kaggle train.csv
+│   ├── raw/
+│   │   └── train.csv                       # Dữ liệu gốc (1.460 dòng × 81 cột)
+│   └── processed/
+│       └── test_ids.csv                    # 292 Id tập test cố định dùng chung cho nhóm
 ├── models/
-│   └── best_model.joblib                   # Mô hình tối ưu đóng gói (Lasso)
-├── src/                                    # Thư viện dùng chung (Pipeline & Transformers)
-├── predict.py                              # CLI suy luận (mặc định xuất vào output/)
-└── README.md                               # Hướng dẫn chi tiết đã cập nhật
-```
-
-*(Lưu ý: Các file `train_demo.py` và `du_doan.csv` ở ngoài thư mục gốc `03_SourceCode/` đã được chuyển vào đúng vị trí và **xóa bỏ hoàn toàn ở ngoài**).*
-
----
-
-# 2. Định dạng mới của các file output giá nhà (`GiaNha_<MôHình>.csv`)
-
-Toàn bộ các file trong thư mục `output/` đã được chuẩn hóa lại gồm 6 cột:
-* **`Id`**: Mã căn nhà trong bộ dữ liệu.
-* **`GiaNha_ThucTe`**: Giá bán thực tế trong tập test ($).
-* **`GiaNha_DuDoan`**: Giá bán mô hình dự đoán (làm tròn 2 chữ số thập phân).
-* **`GiaNha_DinhDang`**: Giá tiền đã được format dạng tiền tệ USD đẹp mắt (`$132,220.67`).
-* **`ChenhLech_USD`**: Sai số tuyệt đối $|Y_{thực tế} - Y_{dự đoán}|$ theo USD.
-* **`TiLe_SaiLech_%`**: Tỉ lệ phần trăm sai lệch tương đối.
-
-**Minh họa 5 dòng đầu file `GiaNha_Lasso.csv`:**
-```csv
-Id,GiaNha_ThucTe,GiaNha_DuDoan,GiaNha_DinhDang,ChenhLech_USD,TiLe_SaiLech_%
-16,132000.00,132220.67,"$132,220.67",220.67,0.17%
-24,129900.00,144210.71,"$144,210.71",14310.71,11.02%
-30,68500.00,72042.57,"$72,042.57",3542.57,5.17%
-33,179900.00,191184.29,"$191,184.29",11284.29,6.27%
-44,130250.00,131880.00,"$131,880.00",1630.00,1.25%
+│   └── best_model.joblib                   # Pipeline tối ưu đã huấn luyện trên tập train
+├── notebooks/
+│   ├── 01_EDA_Preprocessing.ipynb          # Khám phá dữ liệu & EDA (Tuấn Anh)
+│   ├── 02_Modeling_Evaluation.ipynb        # Kiến trúc Pipeline & so sánh 7 mô hình CV (Hinh)
+│   └── drafts/                             # Bản nháp thử nghiệm
+├── src/
+│   ├── __init__.py                         # Export các hàm và transformer dùng chung
+│   ├── data.py                             # load_raw(), load_split(), remove_outliers()
+│   ├── transformers.py                     # MissingHandler, OrdinalMapper, FeatureAdder
+│   ├── pipeline.py                         # build_preprocessor(), build_pipeline(), get_models()
+│   └── plots.py                            # plot_model_evaluation() vẽ biểu đồ 4 góc
+└── train/
+    └── train_demo.py                       # Script CLI chạy 5-Fold CV & xuất best_model.joblib
 ```
 
 ---
 
-# 3. Folder các file `.ipynb` huấn luyện thử từng mô hình
+## 2. Chiến lược tiền xử lý và Kiến trúc Pipeline
 
-Các notebook huấn luyện độc lập đặt tại `notebooks/train_models/` (hoặc truy cập qua phím tắt `train_notebooks/`):
+Toàn bộ quá trình tiền xử lý và mô hình hóa được đóng gói trong một `TransformedTargetRegressor(Pipeline)` (học trên `log1p(SalePrice)`, dự đoán trả về đơn vị USD qua `expm1`). Tập test (`292` căn) được giữ nguyên và tách biệt ngay từ đầu; chỉ tập train (`1.168` căn $\to$ `1.165` căn sau khi lọc ngoại lai) được dùng để đối chiếu mô hình qua **5-Fold Cross Validation**.
 
-1. **`01_Train_Dummy.ipynb`**: Mô hình Baseline cơ sở.
-2. **`02_Train_Ridge.ipynb`**: Hồi quy tuyến tính Ridge (Điều chuẩn L2).
-3. **`03_Train_Lasso.ipynb`**: Hồi quy Lasso (Điều chuẩn L1 - Mô hình tối ưu).
-4. **`04_Train_KNN.ipynb`**: Thuật toán K-Nearest Neighbors.
-5. **`05_Train_DecisionTree.ipynb`**: Mô hình Cây quyết định CART.
-6. **`06_Train_RandomForest.ipynb`**: Rừng ngẫu nhiên đóng bao Ensemble.
-7. **`07_Train_HistGB.ipynb`**: HistGradientBoosting tương tự LightGBM.
+### Các bước xử lý tuần tự:
 
-**Trong mỗi notebook đều được cấu trúc chuẩn 7 bước:**
-- Nạp thư viện và cấu hình đường dẫn tương thích.
-- Nạp tập train/test sạch qua `load_split()` từ `src.data`.
-- Khởi tạo Pipeline 5 bước tương ứng với mô hình đó.
-- Kiểm định chéo 5-Fold CV trên tập train.
-- Đánh giá trên tập test độc lập (292 căn).
-- **Vẽ sơ đồ đánh giá chuyên sâu 4 góc** (Actual vs Predicted, Residuals Scatter, Residuals Distribution, Thẻ tổng kết Metrics).
-- Xuất dữ liệu dự đoán format chuẩn vào `output/GiaNha_<MôHình>.csv`.
-
----
-
-# 4. Sơ đồ đánh giá trực quan từng mô hình (`output/plots/`)
-
-Mỗi mô hình đã được vẽ và lưu biểu đồ đánh giá chất lượng tại `output/plots/`:
-
-* `DanhGia_Lasso.png`
-* `DanhGia_Ridge.png`
-* `DanhGia_HistGB.png`
-* `DanhGia_RandomForest.png`
-* `DanhGia_KNN.png`
-* `DanhGia_DecisionTree.png`
-* `DanhGia_Dummy.png`
+0. **Loại ngoại lai (`src/data.py` — `remove_outliers`):**
+   - Loại 3 căn có `GrLivArea > 4000` **chỉ trên tập train** (trước khi đưa vào Pipeline, vì transformer của Scikit-learn không xóa dòng dữ liệu).
+1. **`MissingHandler` (`src/transformers.py`):**
+   - **NA Loại A ("không có"):** 15 cột phân loại (`Alley`, `BsmtQual`, `GarageType`, `PoolQC`, `BsmtFinType1/2`, `MasVnrType`...) điền `"None"`; 9 cột số tương ứng điền `0`; `GarageYrBlt` điền bằng `YearBuilt`.
+   - **NA Loại B (khuyết thật):** `LotFrontage` điền trung vị theo từng khu `Neighborhood` học từ train fold (khu chưa gặp dùng trung vị chung); `Electrical`, `BsmtExposure`, `BsmtFinType2` điền mode học từ train fold (riêng tầng hầm chỉ điền mode khi nhà có tầng hầm).
+2. **`OrdinalMapper` (`src/transformers.py`, bước `"ordinal"`):**
+   - Luôn có mặt trong Pipeline (`OrdinalMapper()` khi `ordinal=True`, `"passthrough"` khi `ordinal=False`) để phục vụ tuning siêu tham số `regressor__ordinal`.
+   - Mã hóa thứ bậc **12 cột**: 9 cột thang `None=0 ... Ex=5` (`ExterQual`, `ExterCond`, `BsmtQual`, `BsmtCond`, `HeatingQC`, `KitchenQual`, `FireplaceQu`, `GarageQual`, `GarageCond`), cùng `BsmtExposure`, `GarageFinish`, `CentralAir`.
+   - **Không mã hóa thứ bậc `BsmtFinType1`, `BsmtFinType2` và `PoolQC`:** `BsmtFinType1/2` giữ nguyên dạng chuỗi để đi vào One-Hot Encoding (khớp EDA Mục 8.2 vì giá nhà không tăng đơn điệu theo bậc `Unf`–`GLQ`).
+3. **`FeatureAdder` (`src/transformers.py`):**
+   - Tạo các biến tổng hợp: `TotalSF`, `HouseAge`, `RemodAge` (kẹp $\ge 0$), `TotalBath`, `TotalPorchSF`.
+   - Tạo 4 cờ nhị phân: `HasPool`, `Has2ndFloor`, `HasGarage`, `HasFireplace`.
+   - Ép các cột phân loại dạng số (`MSSubClass`, `MoSold`, `YrSold`) sang kiểu chuỗi.
+   - **Bỏ cột `PoolQC`** ở cuối `transform` vì 1.453/1.460 căn không có hồ bơi; thông tin có/không hồ bơi đã được giữ trong cờ `HasPool`.
+4. **`ColumnTransformer` (`src/pipeline.py` — `build_preprocessor`):**
+   Gồm 3 nhánh theo đúng thứ tự `num`, `cat`, `log`:
+   - **`num` (cột số thường, trừ `SKEWED_COLS`):** `SimpleImputer(strategy="median")` $\to$ `StandardScaler()`.
+   - **`cat` (cột phân loại):** `SimpleImputer(strategy="constant", fill_value="None")` $\to$ `OneHotEncoder(handle_unknown="ignore", min_frequency=0.01, sparse_output=False)`.
+   - **`log` (8 biến lệch phải mạnh `SKEWED_COLS`):** `LotArea`, `GrLivArea`, `1stFlrSF`, `LotFrontage`, `OpenPorchSF`, `MasVnrArea`, `WoodDeckSF`, `2ndFlrSF` đi qua `SimpleImputer(median)` $\to$ `FunctionTransformer(np.log1p, feature_names_out="one-to-one")` $\to$ `StandardScaler()`.
+5. **Mô hình hồi quy (`get_models`):**
+   - 7 mô hình: `DummyRegressor`, `Ridge`, `Lasso`, `KNeighborsRegressor`, `DecisionTreeRegressor`, `RandomForestRegressor`, `HistGradientBoostingRegressor`.
 
 ---
 
-# 5. Hướng dẫn các câu lệnh chạy mới
+## 3. Kết quả nghiệm thu 5-Fold CV (trên tập train sạch, 1.165 căn)
 
-Bạn có thể chạy các lệnh này từ thư mục `03_SourceCode` hoặc từ thư mục gốc dự án:
+| Mô hình | RMSLE (`ordinal=True`) | RMSLE (`ordinal=False`) | Ghi chú |
+|---|---:|---:|---|
+| **Lasso** | **0.1086** | **0.1073** | Tốt nhất (cải thiện từ 0.1106 nhờ `log1p` + bỏ `PoolQC` + `BsmtFinType` one-hot) |
+| **Ridge** | **0.1101** | **0.1085** | Cải thiện mạnh từ 0.1138 xuống 0.1101 |
+| **HistGB** | **0.1223** | **0.1230** | Cải thiện từ 0.1231 xuống 0.1223 |
+
+---
+
+## 4. Hướng dẫn chạy kiểm tra mã nguồn
+
+Thực hiện các lệnh sau từ thư mục `03_SourceCode/`:
 
 ```bash
 cd 03_SourceCode
 
-# 1. Chạy so sánh 7 mô hình qua 5-Fold CV và lưu best_model.joblib:
-python train/train_demo.py
+# 1. Huấn luyện, so sánh 7 mô hình qua 5-Fold CV và lưu models/best_model.joblib
+python3 train/train_demo.py
 
-# 2. Huấn luyện toàn bộ 7 mô hình, xuất 7 file CSV và 7 sơ đồ đánh giá:
-python train/train_all_models.py
+# 2. Thử nghiệm chế độ giữ cột chất lượng ở dạng one-hot (passthrough)
+python3 train/train_demo.py --no-ordinal
 
-# 3. Dự đoán dữ liệu mới (kết quả tự động lưu vào output/GiaNha_DuDoan.csv):
-python predict.py --input data/raw/train.csv
+# 3. Chạy thử suy luận từ mô hình đã đóng gói
+python3 predict.py --input data/raw/train.csv --output du_doan_thu.csv
+
+# 4. Kiểm tra chuẩn định dạng PEP8
+black --check .
+flake8 .
 ```
