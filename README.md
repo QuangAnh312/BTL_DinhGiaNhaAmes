@@ -103,7 +103,8 @@ BTL_DinhGiaNhaAmes/
 
 ## 5. Lịch trình (theo milestone của đề)
 
-Lớp học **thứ 4 hằng tuần**: Buổi 2 = 18/11 · Buổi 3 = 25/11 · Buổi 4 = 02/12 · Buổi 5 = 09/12 · Buổi 6 = 16/12 · Buổi 7 = 23/12 · Buổi 8 = 30/12.
+Lớp học **thứ 4 hằng tuần**: Buổi 2 = 18/11 · Buổi 3 = 25/11 · Buổi 4 = 02/12 · Buổi 5 = 09/12 · Buổi 6 = 16/12.
+**Buổi báo cáo cuối: T6 18/12.** Mọi việc phải **xong trước T4 16/12** (Checkpoint 2), xem Giai đoạn 2.
 
 ### Giai đoạn 1 – Hoàn thành yêu cầu Buổi 4 sớm: **hạn nội bộ T6 27/11**
 
@@ -120,18 +121,89 @@ Lớp học **thứ 4 hằng tuần**: Buổi 2 = 18/11 · Buổi 3 = 25/11 · B
 | **T6 27/11** | Review leakage, notebook chạy *Restart & Run All*, merge `main` | Quang Anh |
 | T4 02/12 (Buổi 4) | **Checkpoint 1** – GV kiểm tra | Cả nhóm |
 
-### Giai đoạn 2 – Hoàn thiện sản phẩm
+### Giai đoạn 2 – Hoàn thiện sản phẩm và báo cáo cuối: **xong tất cả trước T4 16/12**
 
-| Mốc | Hạn | Việc cần xong | Người chính |
-|---|---|---|---|
-| — | 28/11 – 09/12 | Đủ ≥5 mô hình; FE trong Pipeline (custom transformer); bắt đầu tuning | Hinh, Hoàng Anh, Quang Anh |
-| **Hạn nội bộ** | **CN 13/12** | Pipeline hoàn chỉnh (FE + tiền xử lý + mô hình), tuning xong, xuất bản `best_model.joblib` đầu tiên, `predict.py` chạy được | Hinh, Quang Anh |
-| — | 13/12 – 16/12 | Learning/Validation Curve, phân tích lỗi, Streamlit; bắt đầu viết báo cáo | Cả nhóm |
-| **Checkpoint 2** | **T4 16/12 (Buổi 6)** | Theo đề: *Hoàn thiện Pipeline & Nộp sản phẩm*. Mang bản chạy được lên lớp cho GV kiểm tra | Cả nhóm |
-| — | 16/12 – 20/12 | Sửa theo góp ý GV; hoàn thiện báo cáo, slide, video demo | Cả nhóm |
-| **Hạn nội bộ** | **CN 20/12** | Báo cáo + slide + code hoàn chỉnh, mọi người chạy thử trên máy mình | Cả nhóm |
-| **M2** | **T3 22/12 (trước 24h Buổi 7)** | Nộp LMS: PDF báo cáo, slide, source code, `.joblib` | Quang Anh |
-| **M3** | 23/12 & 30/12 | Thuyết trình, live demo, vấn đáp cá nhân | Cả nhóm |
+**Đã có sau Giai đoạn 1:** Pipeline đã chốt, CV 7 mô hình (Lasso tốt nhất, RMSLE 0,1086), `predict.py`,
+`best_model.joblib` (Lasso, chưa tuning), báo cáo tiến độ 01.
+**Còn thiếu theo rubric:** tuning, Learning/Validation Curve, đánh giá test một lần, feature importance + phân tích
+lỗi, demo Streamlit, báo cáo cuối 15–25 trang, slide 12–15 trang, video demo.
+
+#### Các mốc chung
+
+| Mốc | Hạn | Phải xong |
+|---|---|---|
+| **M-a** | **CN 06/12** | Tuning xong, có bộ tham số tốt nhất (notebook 02 Mục 4 đã merge) |
+| **M-b** | **T3 08/12** | Mô hình cuối + đánh giá test **một lần** (Mục 5–6); `best_model.joblib` cuối; app Streamlit bản chạy được; dàn ý từng chương |
+| Buổi 5 | T4 09/12 | Báo tiến độ trên lớp, hỏi GV các điểm chưa chắc |
+| **M-c** | **T6 11/12** | Notebook 02 đủ Mục 4–7; app hoàn chỉnh; **bản nháp đủ 5 chương** gửi Quang Anh ghép |
+| **Hoàn thành** | **T3 15/12** | Báo cáo PDF, slide, video demo, code **bản cuối**; mọi người đã chạy thử trên máy mình và tập thuyết trình |
+| Checkpoint 2 | T4 16/12 (Buổi 6) | Mang bản cuối lên lớp; ghi góp ý của GV |
+| Nộp LMS | T5 17/12 (trước 24h buổi báo cáo) | Sửa theo góp ý (nếu có) rồi nộp: PDF báo cáo, slide, source code, `.joblib` |
+| Báo cáo cuối | T6 18/12 | Thuyết trình, live demo, vấn đáp cá nhân |
+
+#### Việc chi tiết từng người
+
+**Ngô Quang Anh** – nhánh `tuning`
+
+| Hạn | Việc | Kết quả |
+|---|---|---|
+| CN 06/12 | Notebook 02 **Mục 4 – Tuning**: `RandomizedSearchCV` trên toàn bộ Pipeline, `KFold(5, shuffle, 42)`, chấm RMSLE. Ridge/Lasso: `regressor__model__alpha` + `regressor__ordinal` ∈ {`OrdinalMapper()`, `"passthrough"`}; HistGB: `learning_rate`, `max_iter`, `max_leaf_nodes`, `min_samples_leaf`, `l2_regularization`; RandomForest: `n_estimators`, `max_depth`, `min_samples_leaf`, `max_features` | Bảng trước/sau tuning đủ RMSE/MAE/R²/RMSLE |
+| T2 07/12 | **Mục 5 – Learning Curve** (mô hình tốt nhất) và **Validation Curve** (`alpha` của Lasso/Ridge, `max_depth` của cây) | Nhận xét over/underfitting |
+| T3 08/12 | **Mục 6 – Đánh giá test một lần**: chọn mô hình cuối bằng CV, fit trên toàn train, đo 4 chỉ số trên test, vẽ `plot_model_evaluation`; xuất `best_model.joblib` cuối | Bảng test + biểu đồ 4 góc |
+| T6 11/12 | Báo cáo **Ch.4 (CV & tuning)**; trang bìa; bảng phân công + tỷ lệ đóng góp | Nháp chương |
+| CN 13/12 | Ghép 5 chương thành PDF; soạn **bộ câu hỏi vấn đáp** (tổng hợp từ mọi người) | Báo cáo bản 1 |
+| T3 15/12 | Sửa báo cáo theo góp ý của nhóm, chốt bản cuối; dọn repo | Báo cáo bản cuối |
+| Xuyên suốt | Review mọi PR (rò rỉ dữ liệu, Restart & Run All); T5 17/12 đóng gói và nộp LMS | |
+
+**Dương Hữu Hinh** – nhánh `hinh`
+
+| Hạn | Việc | Kết quả |
+|---|---|---|
+| T3 08/12 | Sửa `train/train_demo.py` để huấn luyện mô hình cuối với tham số tốt nhất từ M-a và xuất `best_model.joblib` (cùng kết quả với notebook 02 Mục 6) | Script chạy lại được mô hình cuối |
+| T4 09/12 | Kiểm thử `predict.py` với mô hình cuối: CSV, dict, thiếu cột, nhãn lạ, giá trị NaN; hỗ trợ Tiến Quang gọi `predict()` trong app | Danh sách ca kiểm thử đã chạy |
+| T5 10/12 | Báo cáo **Ch.3 (kiến trúc Pipeline)**: sơ đồ, 3 custom transformer, vì sao không rò rỉ dữ liệu, bảng CV 7 mô hình | Nháp chương |
+| T6 11/12 | 8–10 câu hỏi vấn đáp phần Pipeline kèm trả lời, gửi Quang Anh | Danh sách câu hỏi |
+| T7 12/12 | Slide phần Pipeline (2–3 slide) | Gửi Tiến Quang |
+
+**Lưu Ngọc Tuấn Anh** – nhánh `eda`
+
+| Hạn | Việc | Kết quả |
+|---|---|---|
+| T3 08/12 | Notebook 01: sửa theo góp ý Checkpoint 1 (nếu có), Restart & Run All, nhận xét khớp số | PR `eda` |
+| T4 09/12 | Báo cáo **Ch.1** (bài toán, nguồn dữ liệu De Cock 2011, mục tiêu, chỉ số đánh giá) và **Ch.2** (EDA + tiền xử lý: lấy từ notebook 01, báo cáo tiến độ, hình trong `01_Report/figures/`) | Nháp 2 chương |
+| T6 11/12 | 8–10 câu hỏi vấn đáp phần EDA/tiền xử lý kèm trả lời, gửi Quang Anh | Danh sách câu hỏi |
+| T7 12/12 | Slide phần dữ liệu và EDA (3 slide) | Gửi Tiến Quang |
+
+**Dương Hoàng Anh** – nhánh `phan-tich`
+
+| Hạn | Việc | Kết quả |
+|---|---|---|
+| T2 07/12 | Viết hàm phân tích trong `src/analysis.py`: phần dư từ dự đoán out-of-fold (`cross_val_predict` trên **train**, không dùng test), sai số theo nhóm (`Neighborhood`, `OverallQual`, khoảng giá), danh sách căn dự đoán sai nhiều nhất | Hàm dùng chung, chạy thử trên Lasso hiện tại |
+| T5 10/12 | Notebook 02 **Mục 7 – Phân tích lỗi và mức độ quan trọng đặc trưng** (làm **sau** khi Mục 6 đã merge): hệ số Lasso (biến giữ/loại), permutation importance trên mô hình cuối, biểu đồ phần dư, giải thích vì sao mô hình tốt nhất vượt trội | PR `phan-tich` |
+| T6 11/12 | Báo cáo **Ch.3 (nguyên lý toán**: Ridge/Lasso, cây, Random Forest, Gradient Boosting, KNN) và **Ch.4 (phân tích lỗi**, residual plot thay cho ROC-AUC) | Nháp 2 phần |
+| T7 12/12 | Slide phần kết quả và phân tích (2–3 slide) | Gửi Tiến Quang |
+
+**Phạm Tiến Quang** – nhánh `demo`
+
+| Hạn | Việc | Kết quả |
+|---|---|---|
+| T3 08/12 | `app/app.py` (Streamlit) bản chạy được: form nhập ~10–15 đặc trưng quan trọng (`OverallQual`, `GrLivArea`, `Neighborhood`, `YearBuilt`, `TotalBsmtSF`, `GarageCars`…), các cột còn lại lấy giá trị mặc định tính **từ tập train** (trung vị/mode); gọi `predict()` từ `predict.py`, hiển thị giá | PR `demo` |
+| T6 11/12 | Hoàn thiện app: tab tải CSV dự đoán hàng loạt, kiểm tra đầu vào; `03_SourceCode/README.md` phần chạy demo; cài `requirements.txt` trên môi trường mới để chắc chắn đủ thư viện | App hoàn chỉnh |
+| T6 11/12 | Báo cáo **Ch.5** (kết luận, hạn chế, hướng phát triển, demo) và **Tài liệu tham khảo** (tổng hợp nguồn mọi người gửi) | Nháp chương |
+| CN 13/12 | Ghép **slide 12–15 trang** từ phần mọi người | Slide bản 1 |
+| T3 15/12 | Slide bản cuối + video demo 3 phút (dự phòng khi live demo lỗi) | Slide + video |
+
+#### Việc cả nhóm
+- **T3 15/12:** mỗi người tự chạy lại 2 notebook và app trên máy mình, đọc toàn bộ code (vấn đáp hỏi cả phần không phải của mình); tối tập thuyết trình, mỗi người trình bày phần mình khoảng 2 phút, hỏi chéo theo bộ câu hỏi vấn đáp.
+- **T4 16/12:** Checkpoint 2 trên lớp, ghi lại góp ý của GV; T4–T5 16–17/12 chỉ sửa theo góp ý, không thêm việc mới.
+- **T5 17/12:** nộp LMS. **T6 18/12:** báo cáo cuối.
+
+#### Quy tắc phối hợp
+- **Notebook 02 chỉ một người sửa tại một thời điểm** (tránh xung đột file `.ipynb`): Quang Anh làm Mục 4–6 và merge trước T3 08/12 → Hoàng Anh tạo nhánh từ `main` mới rồi làm Mục 7. Người khác không sửa notebook 02.
+- **Tập test chỉ dùng một lần** ở Mục 6. Không dùng tập test để chọn mô hình, chọn tham số hay chọn đặc trưng.
+- Nội dung báo cáo (chữ, hình, bảng) gửi Quang Anh để ghép; số liệu phải lấy từ output thật của notebook.
+- Ai dùng tài liệu tham khảo nào thì gửi Tiến Quang ngay khi dùng.
+- Trễ hạn việc nào thì báo nhóm ngay trong ngày để dồn việc kịp, không để đến mốc sau mới báo.
 
 ---
 
