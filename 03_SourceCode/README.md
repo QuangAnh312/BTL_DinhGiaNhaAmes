@@ -16,7 +16,8 @@ Hệ thống pipeline học máy hoàn chỉnh cho bài toán định giá bất
 ├── models/
 │   └── best_model.joblib                   # Pipeline tối ưu đã huấn luyện (Lasso)
 ├── train/
-│   └── train_demo.py                       # Script so sánh 7 mô hình qua 5-Fold CV & xuất joblib
+│   ├── train_demo.py                       # Script so sánh 7 mô hình qua 5-Fold CV & xuất joblib
+│   └── analyze_oof.py                      # Phân tích OOF Lasso trên train, không đánh giá test
 ├── notebooks/
 │   ├── 01_EDA_Preprocessing.ipynb          # Khám phá dữ liệu và tiền xử lý (Tuấn Anh)
 │   ├── 02_Modeling_Evaluation.ipynb        # Đánh giá mô hình & 5-Fold CV (Hinh)
@@ -24,6 +25,7 @@ Hệ thống pipeline học máy hoàn chỉnh cho bài toán định giá bất
 ├── src/
 │   ├── __init__.py                         # Export module dùng chung
 │   ├── data.py                             # Hàm nạp, chia train/test cố định, remove_outliers()
+│   ├── analysis.py                         # Dự đoán OOF, phần dư, sai số theo nhóm, top sai nhiều
 │   ├── transformers.py                     # MissingHandler, OrdinalMapper, FeatureAdder
 │   ├── pipeline.py                         # build_pipeline(), build_preprocessor(), get_models()
 │   └── plots.py                            # plot_model_evaluation() vẽ biểu đồ 4 góc
@@ -114,4 +116,46 @@ from predict import predict
 df = pd.read_csv("data/raw/train.csv", keep_default_na=False, na_values=["NA", ""])
 predictions = predict(df)  # Trả về pd.Series giá nhà USD
 print(predictions.head())
+```
+
+### 4.4. Phân tích sai số OOF trên train (`train/analyze_oof.py`)
+
+Từ `03_SourceCode`, chạy:
+
+```bash
+python train/analyze_oof.py
+```
+
+Script dùng `load_split()` và lọc ngoại lai giống notebook 02, sau đó chạy
+`cross_val_predict` với **toàn bộ Pipeline Lasso**, `KFold(5, shuffle=True,
+random_state=42)`. Mỗi căn train được dự đoán bởi mô hình không fit trên căn đó;
+imputer, encoder và scaler được fit riêng trong từng fold. Dự đoán đã ở thang USD
+nhờ `TransformedTargetRegressor`.
+
+Kết quả được ghi vào `01_Report/HoangAnh/OOF_Lasso/`: dự đoán và phần dư theo Id,
+sai số theo `Neighborhood`, `OverallQual`, khoảng giá thật, top 20 sai số tuyệt đối,
+chỉ số OOF, RMSLE từng fold và biểu đồ phần dư. Không đánh giá test hoặc ghi đè
+`best_model.joblib`.
+
+Các hàm dùng chung trong `src.analysis`:
+
+```python
+from src.analysis import oof_predict, residual_table, group_errors, worst_predictions
+
+y_oof = oof_predict(pipeline, X_train, y_train)
+errors = residual_table(X_train, y_train, y_oof, ids=ids)
+by_neighborhood = group_errors(errors, "Neighborhood")
+by_quality = group_errors(errors, "OverallQual")
+by_price = group_errors(errors, "price_range")
+top20 = worst_predictions(errors, n=20)
+```
+
+`pipeline` là Pipeline đầy đủ của nhóm; `X_train`, `y_train` và `ids` cần cùng thứ
+tự/index sau khi lọc ngoại lai. Cách chuẩn bị dữ liệu, mô tả cột và kết quả lần chạy
+nằm trong [tài liệu bàn giao OOF](../01_Report/HoangAnh/Phan_tich_OOF_Lasso.md).
+
+Kiểm tra phần phân tích từ `03_SourceCode`:
+
+```bash
+python -m unittest discover -s tests -v
 ```
