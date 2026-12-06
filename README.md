@@ -178,7 +178,7 @@ lỗi, demo Streamlit, báo cáo cuối 15–25 trang, slide 12–15 trang, vide
 
 | Hạn | Việc | Kết quả |
 |---|---|---|
-| T2 07/12 | Viết hàm phân tích trong `src/analysis.py`: phần dư từ dự đoán out-of-fold (`cross_val_predict` trên **train**, không dùng test), sai số theo nhóm (`Neighborhood`, `OverallQual`, khoảng giá), danh sách căn dự đoán sai nhiều nhất | Hàm dùng chung, chạy thử trên Lasso hiện tại |
+| T2 07/12 | Viết hàm phân tích trong `src/analysis.py`: phần dư từ dự đoán out-of-fold (`cross_val_predict` trên **train**, không dùng test), sai số theo nhóm (`Neighborhood`, `OverallQual`, khoảng giá), danh sách căn dự đoán sai nhiều nhất | Hàm dùng chung, chạy thử trên Lasso hiện tại; [bàn giao và kết quả OOF](01_Report/HoangAnh/Phan_tich_OOF_Lasso.md) |
 | T5 10/12 | Notebook 02 **Mục 7 – Phân tích lỗi và mức độ quan trọng đặc trưng** (làm **sau** khi Mục 6 đã merge): hệ số Lasso (biến giữ/loại), permutation importance trên mô hình cuối, biểu đồ phần dư, giải thích vì sao mô hình tốt nhất vượt trội | PR `phan-tich` |
 | T6 11/12 | Báo cáo **Ch.3 (nguyên lý toán**: Ridge/Lasso, cây, Random Forest, Gradient Boosting, KNN) và **Ch.4 (phân tích lỗi**, residual plot thay cho ROC-AUC) | Nháp 2 phần |
 | T7 12/12 | Slide phần kết quả và phân tích (2–3 slide) | Gửi Tiến Quang |
