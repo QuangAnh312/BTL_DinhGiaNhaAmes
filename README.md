@@ -123,10 +123,23 @@ Lớp học **thứ 4 hằng tuần**: Buổi 2 = 18/11 · Buổi 3 = 25/11 · B
 
 ### Giai đoạn 2 – Hoàn thiện sản phẩm và báo cáo cuối: **xong tất cả trước T4 16/12**
 
-**Đã có sau Giai đoạn 1:** Pipeline đã chốt, CV 7 mô hình (Lasso tốt nhất, RMSLE 0,1086), `predict.py`,
-`best_model.joblib` (Lasso, chưa tuning), báo cáo tiến độ 01.
-**Còn thiếu theo rubric:** tuning, Learning/Validation Curve, đánh giá test một lần, feature importance + phân tích
-lỗi, demo Streamlit, báo cáo cuối 15–25 trang, slide 12–15 trang, video demo.
+**Đã hoàn tất cho mốc M-b (08/12) trong repo:** tuning và Learning/Validation Curve;
+đánh giá test một lần ở notebook 02 Mục 6; `best_model.joblib` là Lasso đã tuning;
+script huấn luyện lại đúng cấu hình cuối; app Streamlit có form 15 đặc trưng với
+mặc định lấy từ train split; [đề cương 5 chương](01_Report/De_cuong_bao_cao.md).
+Notebook 01 đã chạy lại đủ 36 ô code, không có lỗi.
+
+**Đã hoàn tất các đầu việc app và Ch.5 hạn 11/12 trong repo:** app có tab dự đoán
+CSV hàng loạt, kiểm tra schema/giá trị và tải kết quả; cài đặt `requirements.txt`
+đã được xác nhận trong môi trường ảo mới; [nháp Ch.5 và tài liệu tham khảo](01_Report/Chuong_5_Ket_luan_va_tai_lieu_tham_khao.md).
+Rà soát bổ sung đã chặn ô thiếu ở 14 đầu vào tạo đặc trưng, số lẻ ở các mã/năm,
+tổ hợp năm–diện tích–gara mâu thuẫn và giá dự đoán không hợp lệ. Kiểm tra app gồm
+dự đoán lẻ, CSV hợp lệ và các trường hợp CSV thiếu cột, sai kiểu, Id lặp, ô trống
+quan trọng và thứ tự năm không hợp lý.
+
+**Còn lại theo rubric/kế hoạch:** feature importance và phân tích lỗi ở notebook 02
+Mục 7; bản nháp Ch.1–4 và ghép thành báo cáo cuối 15–25 trang; slide 12–15 trang,
+video demo.
 
 #### Các mốc chung
 
@@ -188,8 +201,8 @@ lỗi, demo Streamlit, báo cáo cuối 15–25 trang, slide 12–15 trang, vide
 | Hạn | Việc | Kết quả |
 |---|---|---|
 | T3 08/12 | `app/app.py` (Streamlit) bản chạy được: form nhập ~10–15 đặc trưng quan trọng (`OverallQual`, `GrLivArea`, `Neighborhood`, `YearBuilt`, `TotalBsmtSF`, `GarageCars`…), các cột còn lại lấy giá trị mặc định tính **từ tập train** (trung vị/mode); gọi `predict()` từ `predict.py`, hiển thị giá | PR `demo` |
-| T6 11/12 | Hoàn thiện app: tab tải CSV dự đoán hàng loạt, kiểm tra đầu vào; `03_SourceCode/README.md` phần chạy demo; cài `requirements.txt` trên môi trường mới để chắc chắn đủ thư viện | App hoàn chỉnh |
-| T6 11/12 | Báo cáo **Ch.5** (kết luận, hạn chế, hướng phát triển, demo) và **Tài liệu tham khảo** (tổng hợp nguồn mọi người gửi) | Nháp chương |
+| T6 11/12 | Hoàn thiện app: tab tải CSV dự đoán hàng loạt, kiểm tra đầu vào; `03_SourceCode/README.md` phần chạy demo; cài `requirements.txt` trên môi trường mới để chắc chắn đủ thư viện | Hoàn tất: app + README, môi trường mới đã kiểm tra |
+| T6 11/12 | Báo cáo **Ch.5** (kết luận, hạn chế, hướng phát triển, demo) và **Tài liệu tham khảo** (tổng hợp nguồn mọi người gửi) | [Nháp Ch.5 + tài liệu tham khảo](01_Report/Chuong_5_Ket_luan_va_tai_lieu_tham_khao.md) |
 | CN 13/12 | Ghép **slide 12–15 trang** từ phần mọi người | Slide bản 1 |
 | T3 15/12 | Slide bản cuối + video demo 3 phút (dự phòng khi live demo lỗi) | Slide + video |
 
