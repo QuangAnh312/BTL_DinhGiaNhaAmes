@@ -6,6 +6,7 @@ Giá thật và giá dự đoán dùng đơn vị USD; residual = giá thật - 
 
 import numpy as np
 import pandas as pd
+from sklearn.inspection import permutation_importance
 from sklearn.model_selection import KFold, cross_val_predict
 
 from .data import RANDOM_STATE
@@ -82,3 +83,49 @@ def worst_predictions(errors, n=20):
     return (
         errors.sort_values("abs_error", ascending=False, kind="stable").head(n).copy()
     )
+
+
+def lasso_coefficients(final_model):
+    """Ghép tên cột sau tiền xử lý với hệ số Lasso đã fit, không fit lại.
+
+    Input là TransformedTargetRegressor của nhóm. Hệ số tác động trên log1p(giá),
+    theo đơn vị của cột đã mã hóa/chuẩn hóa; không phải thay đổi giá USD.
+    selected=False nghĩa hệ số đúng bằng 0, không phải xóa biến gốc khỏi Pipeline.
+    """
+    steps = final_model.regressor_.named_steps
+    table = pd.DataFrame(
+        {
+            "encoded_feature": steps["prep"].get_feature_names_out(),
+            "coefficient": steps["model"].coef_,
+        }
+    )
+    table["abs_coefficient"] = table["coefficient"].abs()
+    table["selected"] = table["coefficient"] != 0
+    return table.sort_values("abs_coefficient", ascending=False, kind="stable")
+
+
+def permutation_errors(final_model, X_eval, y_eval, n_repeats=10):
+    """Đo mức tăng RMSLE khi xáo trộn từng cột gốc qua Pipeline đã cố định.
+
+    Không fit hoặc chọn lại mô hình. rmsle_increase > 0 nghĩa xáo trộn làm lỗi tăng.
+    shuffle_std là độ lệch chuẩn giữa các lần xáo trộn, không phải khoảng tin cậy.
+    """
+    if isinstance(y_eval, pd.Series) and not y_eval.index.equals(X_eval.index):
+        raise ValueError("X_eval and y_eval must have the same index and row order.")
+    result = permutation_importance(
+        final_model,
+        X_eval,
+        y_eval,
+        scoring="neg_root_mean_squared_log_error",
+        n_repeats=n_repeats,
+        random_state=RANDOM_STATE,
+        n_jobs=1,
+    )
+    table = pd.DataFrame(
+        {
+            "feature": X_eval.columns,
+            "rmsle_increase": result.importances_mean,
+            "shuffle_std": result.importances_std,
+        }
+    )
+    return table.sort_values("rmsle_increase", ascending=False, kind="stable")

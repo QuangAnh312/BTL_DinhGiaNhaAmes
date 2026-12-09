@@ -159,3 +159,25 @@ Kiểm tra phần phân tích từ `03_SourceCode`:
 ```bash
 python -m unittest discover -s tests -v
 ```
+
+### 4.5. Phân tích mô hình cuối trong notebook 02 Mục 7
+
+Mục 7 dùng `final_model` và `y_pred_test` của Mục 6 để giải thích mô hình đã chốt:
+
+- `lasso_coefficients(final_model)` ghép hệ số với đúng tên cột sau tiền xử lý,
+  tách hệ số khác 0 và bằng 0. Hệ số ở thang `log1p(SalePrice)`, không phải USD.
+- `permutation_errors(final_model, X_test, y_test)` xáo trộn từng biến gốc qua
+  Pipeline cố định, 10 lần, seed 42. Kết quả là mức tăng RMSLE và độ lệch chuẩn
+  giữa các lần xáo trộn; không gọi `fit` hoặc chọn lại tham số.
+- Dùng lại hàm phần dư, sai số theo nhóm và top sai số để phân tích 292 căn test,
+  ghép đặc điểm gốc cho 5 căn có sai số log lớn nhất ở Mục 6.
+
+Bảng lưu ở `01_Report/HoangAnh/Phan_tich_cuoi/`, ba hình `model_04_...` đến
+`model_06_...` lưu trong `01_Report/figures/`.
+[Tài liệu bàn giao Mục 7](../01_Report/HoangAnh/Phan_tich_mo_hinh_cuoi.md)
+giải thích cách đọc kết quả và các giới hạn diễn giải.
+
+Chạy các ô Mục 7 sau Mục 6 trong cùng phiên notebook. Nếu kernel vừa khởi động
+lại thì cần nạp lại dữ liệu và mô hình để có các biến trong bộ nhớ; output đã lưu
+không tự khôi phục biến Python. Các phép xáo trộn trên test chỉ là hậu kiểm mô hình
+đã cố định, không dùng để chọn lại biến/tham số hoặc chỉnh mô hình theo test.
