@@ -16,7 +16,7 @@ Hệ thống pipeline học máy hoàn chỉnh cho bài toán định giá bất
 ├── models/
 │   └── best_model.joblib                   # Pipeline tối ưu đã huấn luyện (Lasso)
 ├── train/
-│   ├── train_demo.py                       # Script so sánh 7 mô hình qua 5-Fold CV & xuất joblib
+│   ├── train_demo.py                       # Fit lại Lasso đã tuning và xuất best_model.joblib
 │   └── analyze_oof.py                      # Phân tích OOF Lasso trên train, không đánh giá test
 ├── notebooks/
 │   ├── 01_EDA_Preprocessing.ipynb          # Khám phá dữ liệu và tiền xử lý (Tuấn Anh)
@@ -28,6 +28,7 @@ Hệ thống pipeline học máy hoàn chỉnh cho bài toán định giá bất
 │   ├── analysis.py                         # Dự đoán OOF, phần dư, sai số theo nhóm, top sai nhiều
 │   ├── transformers.py                     # MissingHandler, OrdinalMapper, FeatureAdder
 │   ├── pipeline.py                         # build_pipeline(), build_preprocessor(), get_models()
+│   ├── app_validation.py                   # Kiểm tra schema và giá trị CSV đầu vào cho app
 │   └── plots.py                            # plot_model_evaluation() vẽ biểu đồ 4 góc
 ├── app/
 │   └── app.py                              # Demo Webapp Streamlit
@@ -78,19 +79,73 @@ pip install -r requirements.txt
 
 ## 4. Hướng dẫn sử dụng
 
-### 4.1. Huấn luyện và so sánh mô hình (`train/train_demo.py`)
+### 4.1. Huấn luyện mô hình cuối (`train/train_demo.py`)
 
-Chạy đánh giá so sánh 7 mô hình bằng **5-Fold Cross Validation** trên tập train và lưu mô hình tối ưu vào `models/best_model.joblib`:
+Notebook 02 thực hiện so sánh 7 mô hình, tuning bằng CV và chọn Lasso với
+`alpha=0.0006812920690579608`, `ordinal=False`. Script này fit lại đúng cấu hình
+đã chọn trên train cố định (sau khi bỏ 3 ngoại lai) rồi ghi
+`models/best_model.joblib`. Script không chọn lại tham số và không chấm điểm
+trên test, nên không thể vô tình thay kết quả đánh giá test của Mục 6.
 
 ```bash
-# Chạy với mã hóa thứ bậc Ordinal (mặc định: Lasso RMSLE 0.1086, Ridge 0.1101)
+# Chạy từ 03_SourceCode; dùng đúng tham số đã chốt ở notebook 02 Mục 4–6
 python train/train_demo.py
-
-# Chạy với "passthrough" ở bước ordinal để one-hot toàn bộ cột chất lượng
-python train/train_demo.py --no-ordinal
 ```
 
-### 4.2. Khám phá và đánh giá trên Notebook (`notebooks/02_Modeling_Evaluation.ipynb`)
+### 4.2. Demo Streamlit (`app/app.py`)
+
+Từ `03_SourceCode`, chạy:
+
+```bash
+streamlit run app/app.py
+```
+
+App có hai tab:
+
+- **Ước tính một căn:** nhập 15 đặc trưng chính. Các cột còn lại lấy trung vị/mode
+  chỉ từ train split cố định sau bước lọc ngoại lai; app gọi `predict()` trong
+  `predict.py` và hiển thị giá USD.
+- **Dự đoán hàng loạt:** tải CSV UTF-8 có đủ 79 đặc trưng theo schema của
+  `train.csv`; `Id` được phép có hoặc không. App kiểm tra tiêu đề trống/trùng,
+  cột thiếu/thừa, không nhận `SalePrice`, kiểm tra `Id` nguyên dương và duy nhất,
+  giá trị số hữu hạn/không âm, số nguyên ở các mã/năm, thứ tự năm xây/sửa và
+  diện tích ở không nhỏ hơn tầng 1. Trường hợp `YearRemodAdd > YrSold` được cảnh
+  báo nhưng vẫn dự đoán. Ô thiếu ở các trường pipeline xử lý được phép; các đầu
+  vào cần cho feature engineering phải có giá trị. Giá trị phân loại chưa thấy và
+  giá trị số ngoài khoảng train được cảnh báo để người dùng cân nhắc trước khi
+  dùng kết quả.
+
+Kết quả CSV giữ `Id` (hoặc tạo cột `Row` nếu tệp không có Id), thêm
+`SalePrice_pred` theo USD và có nút tải xuống. Bảng xem trước hiển thị tối đa 20
+dòng. App cần `data/raw/train.csv`, `data/processed/test_ids.csv` và
+`models/best_model.joblib`.
+
+### 4.3. Dự đoán hàng loạt từ CSV
+
+Tệp phải có đúng các đặc trưng mô hình đã thấy khi huấn luyện; có thể sắp cột
+theo thứ tự bất kỳ. App tự xếp lại theo schema chuẩn. Nếu thiếu hẳn một đặc trưng,
+có cột lạ hoặc chứa `SalePrice`, app dừng và nêu lỗi để tránh dự đoán dựa trên
+một dòng mặc định không đầy đủ. Ô thiếu ở trường pipeline xử lý an toàn được cho
+phép. Riêng các đầu vào dùng để tạo tổng diện tích, tuổi nhà, số phòng tắm,
+diện tích hiên/sân và cờ tiện ích phải có giá trị: `1stFlrSF`, `2ndFlrSF`,
+`YearBuilt`, `YearRemodAdd`, `YrSold`, `FullBath`, `HalfBath`, `OpenPorchSF`,
+`EnclosedPorch`, `3SsnPorch`, `ScreenPorch`, `WoodDeckSF`, `PoolArea`,
+`Fireplaces`. Các cột mã/năm `MSSubClass`, `MoSold`, `YrSold`, `YearBuilt`,
+`YearRemodAdd` phải là số nguyên. Dòng CSV có Id lặp, Id không phải số nguyên dương,
+số không hợp lệ, giá trị âm, năm xây sau năm bán hoặc năm sửa trước năm xây cũng
+bị từ chối. Năm sửa sau năm bán chỉ được cảnh báo; các dòng vẫn được dự đoán.
+
+Chạy từ `03_SourceCode`:
+
+```bash
+streamlit run app/app.py
+```
+
+Tại tab **Dự đoán hàng loạt từ CSV**, tải tệp, chọn **Kiểm tra và dự đoán CSV**,
+xem các cảnh báo và phần xem trước, rồi chọn **Tải kết quả CSV**. Kết quả được
+ghi ở UTF-8 có BOM để mở thuận tiện trong Excel.
+
+### 4.4. Khám phá và đánh giá trên Notebook (`notebooks/02_Modeling_Evaluation.ipynb`)
 
 Mở notebook `notebooks/02_Modeling_Evaluation.ipynb` để theo dõi chi tiết:
 - Sơ đồ Pipeline 5 bước (kèm 3 nhánh `num`, `cat`, `log`).
@@ -98,7 +153,7 @@ Mở notebook `notebooks/02_Modeling_Evaluation.ipynb` để theo dõi chi tiế
 - Bảng đối chứng giữa `OrdinalMapper` và `"passthrough"` (One-Hot Encoding).
 - Nhận xét chi tiết phục vụ viết báo cáo kỹ thuật.
 
-### 4.3. Suy luận dữ liệu mới (`predict.py`)
+### 4.5. Suy luận dữ liệu mới (`predict.py`)
 
 Chạy dự đoán giá nhà từ file CSV thô (kết quả lưu vào file CSV chỉ định):
 
@@ -118,7 +173,7 @@ predictions = predict(df)  # Trả về pd.Series giá nhà USD
 print(predictions.head())
 ```
 
-### 4.4. Phân tích sai số OOF trên train (`train/analyze_oof.py`)
+### 4.6. Phân tích sai số OOF trên train (`train/analyze_oof.py`)
 
 Từ `03_SourceCode`, chạy:
 
