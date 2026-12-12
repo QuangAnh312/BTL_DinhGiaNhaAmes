@@ -1,16 +1,26 @@
 """Kiểm tra OOF không học chính mẫu dự đoán và các bảng sai số không lệch hàng."""
 
 import unittest
+from unittest.mock import patch
 
 import numpy as np
 import pandas as pd
 from sklearn.base import BaseEstimator, RegressorMixin
-from sklearn.compose import TransformedTargetRegressor
+from sklearn.compose import ColumnTransformer, TransformedTargetRegressor
 from sklearn.dummy import DummyRegressor
 from sklearn.model_selection import KFold
+from sklearn.linear_model import Lasso
 from sklearn.pipeline import Pipeline
+from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
-from src.analysis import group_errors, oof_predict, residual_table, worst_predictions
+from src.analysis import (
+    group_errors,
+    lasso_coefficients,
+    oof_predict,
+    permutation_errors,
+    residual_table,
+    worst_predictions,
+)
 
 
 class UnseenOnlyRegressor(RegressorMixin, BaseEstimator):
@@ -103,6 +113,63 @@ class AnalysisTests(unittest.TestCase):
                     self.y,
                     cv=KFold(3),
                 )
+
+
+class FinalModelAnalysisTests(unittest.TestCase):
+    def setUp(self):
+        self.X = pd.DataFrame(
+            {
+                "size": np.arange(30),
+                "kind": ["A", "B", "C"] * 10,
+                "constant": np.ones(30),
+            },
+            index=np.arange(30) * 3,
+        )
+        self.y = pd.Series(np.expm1(10 + 0.03 * self.X["size"]), index=self.X.index)
+        prep = ColumnTransformer(
+            [
+                ("num", StandardScaler(), ["size", "constant"]),
+                ("cat", OneHotEncoder(sparse_output=False), ["kind"]),
+            ]
+        )
+        self.model = TransformedTargetRegressor(
+            regressor=Pipeline([("prep", prep), ("model", Lasso(alpha=0.001))]),
+            func=np.log1p,
+            inverse_func=np.expm1,
+        ).fit(self.X, self.y)
+
+    def test_coefficients_reconstruct_predictions_with_correct_feature_names(self):
+        table = lasso_coefficients(self.model)
+        steps = self.model.regressor_.named_steps
+        names = steps["prep"].get_feature_names_out()
+        coef = table.set_index("encoded_feature").loc[names, "coefficient"].to_numpy()
+        reconstructed = np.expm1(
+            steps["prep"].transform(self.X) @ coef + steps["model"].intercept_
+        )
+        np.testing.assert_allclose(reconstructed, self.model.predict(self.X))
+        self.assertFalse(
+            table.set_index("encoded_feature").loc["num__constant", "selected"]
+        )
+        self.assertTrue(table["abs_coefficient"].is_monotonic_decreasing)
+
+    def test_permutation_uses_frozen_model_and_rmsle_sign(self):
+        coef_before = self.model.regressor_.named_steps["model"].coef_.copy()
+        original = self.X.copy(deep=True)
+        with patch.object(self.model, "fit", side_effect=AssertionError("No refit")):
+            table = permutation_errors(self.model, self.X, self.y, n_repeats=3)
+        indexed = table.set_index("feature")
+        self.assertEqual(set(table["feature"]), set(self.X.columns))
+        self.assertGreater(indexed.loc["size", "rmsle_increase"], 0.1)
+        self.assertAlmostEqual(indexed.loc["constant", "rmsle_increase"], 0)
+        self.assertTrue(table["shuffle_std"].ge(0).all())
+        pd.testing.assert_frame_equal(original, self.X)
+        np.testing.assert_array_equal(
+            coef_before, self.model.regressor_.named_steps["model"].coef_
+        )
+
+    def test_permutation_rejects_misaligned_targets(self):
+        with self.assertRaisesRegex(ValueError, "cùng index và thứ tự dòng"):
+            permutation_errors(self.model, self.X, self.y.iloc[::-1], n_repeats=2)
 
 
 if __name__ == "__main__":

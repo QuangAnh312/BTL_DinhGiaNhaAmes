@@ -29,6 +29,9 @@ Thumbs.db
 # Office temp
 ~$*
 
+# Bản Word cá nhân; bản Markdown được dùng để ghép báo cáo
+01_Report/HoangAnh/Ch3_Ch4_nhap.docx
+
 # Nguồn LaTeX của báo cáo (chỉ nộp PDF) + file sinh khi biên dịch
 01_Report/**/*.tex
 01_Report/figures/logo_huce.png
