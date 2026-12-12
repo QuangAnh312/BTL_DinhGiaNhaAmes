@@ -168,7 +168,7 @@ class FinalModelAnalysisTests(unittest.TestCase):
         )
 
     def test_permutation_rejects_misaligned_targets(self):
-        with self.assertRaisesRegex(ValueError, "same index and row order"):
+        with self.assertRaisesRegex(ValueError, "cùng index và thứ tự dòng"):
             permutation_errors(self.model, self.X, self.y.iloc[::-1], n_repeats=2)
 
 

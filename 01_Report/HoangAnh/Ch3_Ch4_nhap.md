@@ -4,7 +4,7 @@
 **Người phụ trách:** Dương Hoàng Anh — MSSV 0364169.  
 **Hạn bàn giao:** 11/12/2026.
 
-Bản nháp gồm nguyên lý toán học của các mô hình cho Chương 3 và phân tích lỗi, mức độ quan trọng đặc trưng cho Chương 4. Phần thiết kế Pipeline do Hinh phụ trách; phần thiết kế CV và tinh chỉnh do Quang Anh phụ trách. Số mục, bảng và hình dưới đây được đánh lại khi ghép báo cáo chung. Bản Word cùng nội dung: [Ch3_Ch4_nhap.docx](Ch3_Ch4_nhap.docx).
+Bản nháp gồm nguyên lý toán học của các mô hình cho Chương 3 và phân tích lỗi, mức độ quan trọng đặc trưng cho Chương 4. Phần thiết kế Pipeline do Hinh phụ trách; phần thiết kế CV và tinh chỉnh do Quang Anh phụ trách. Số mục, bảng và hình dưới đây được đánh lại khi ghép báo cáo chung.
 
 # Chương 3 Cơ sở thuật toán
 

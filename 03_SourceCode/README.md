@@ -177,7 +177,6 @@ Bảng lưu ở `01_Report/HoangAnh/Phan_tich_cuoi/`, ba hình `model_04_...` đ
 [Tài liệu bàn giao Mục 7](../01_Report/HoangAnh/Phan_tich_mo_hinh_cuoi.md)
 giải thích cách đọc kết quả và các giới hạn diễn giải.
 
-Chạy các ô Mục 7 sau Mục 6 trong cùng phiên notebook. Nếu kernel vừa khởi động
-lại thì cần nạp lại dữ liệu và mô hình để có các biến trong bộ nhớ; output đã lưu
-không tự khôi phục biến Python. Các phép xáo trộn trên test chỉ là hậu kiểm mô hình
-đã cố định, không dùng để chọn lại biến/tham số hoặc chỉnh mô hình theo test.
+Chạy notebook bằng **Restart & Run All** để thực thi các mục theo thứ tự.
+Các phép xáo trộn trên test chỉ là hậu kiểm mô hình đã cố định, không dùng để
+chọn lại biến/tham số hoặc chỉnh mô hình theo test.

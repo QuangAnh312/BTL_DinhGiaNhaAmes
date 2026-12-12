@@ -111,7 +111,7 @@ def permutation_errors(final_model, X_eval, y_eval, n_repeats=10):
     shuffle_std là độ lệch chuẩn giữa các lần xáo trộn, không phải khoảng tin cậy.
     """
     if isinstance(y_eval, pd.Series) and not y_eval.index.equals(X_eval.index):
-        raise ValueError("X_eval and y_eval must have the same index and row order.")
+        raise ValueError("X_eval và y_eval phải có cùng index và thứ tự dòng.")
     result = permutation_importance(
         final_model,
         X_eval,

@@ -143,10 +143,8 @@ không thay thế hoặc làm đẹp lại điểm test bằng cách bỏ các c
 ## 6 File kết quả và cách xem
 
 Mở [notebook 02](../../03_SourceCode/notebooks/02_Modeling_Evaluation.ipynb),
-cuộn tới Mục 7 để đọc bảng và hình đã lưu. Nếu muốn thực thi các ô Mục 7, cần có
-`final_model`, `X_test`, `y_test`, `y_pred_test`, `ROOT` và `FIG_DIR` từ các mục trước
-trong bộ nhớ kernel. Output có sẵn trong notebook không tự khôi phục biến Python
-sau khi khởi động lại kernel.
+cuộn tới Mục 7 để đọc bảng và hình đã lưu. Chọn **Restart & Run All** để thực thi
+các mục theo thứ tự từ đầu đến cuối.
 
 Các bảng nằm trong `01_Report/HoangAnh/Phan_tich_cuoi/`:
 
@@ -190,3 +188,17 @@ trong phân tích permutation. Các kiểm thử OOF và bảng sai số của p
 - [Pipeline của nhóm](../../03_SourceCode/src/pipeline.py).
 - [scikit-learn Lasso](https://scikit-learn.org/stable/modules/linear_model.html#lasso): điều chuẩn L1 và nghiệm có hệ số bằng 0.
 - [scikit-learn Permutation importance](https://scikit-learn.org/stable/modules/permutation_importance.html): cách đọc ảnh hưởng và giới hạn với biến tương quan.
+
+## 8 Chuẩn bị vấn đáp
+
+**Vì sao tính permutation importance trên test?**
+
+Mô hình đã được chọn và chốt bằng CV trên train trước khi đánh giá test ở Mục 6.
+Permutation importance ở Mục 7 là hậu kiểm để giải thích mô hình cố định:
+xáo trộn từng cột đầu vào rồi đo mức tăng RMSLE, không gọi `fit`. Các kết quả này
+không được dùng để chọn lại mô hình, chọn tham số hoặc giữ/bỏ đặc trưng; điểm test
+chính thức của Mục 6 vẫn giữ nguyên trên đủ 292 căn.
+
+Nếu dùng phát hiện này để thay đổi mô hình, cần kiểm tra thay đổi bằng CV trên
+train và dùng một tập đánh giá độc lập mới cho kết luận cuối. Khi đó không tiếp
+tục coi tập test đã phân tích là một lần kiểm tra hoàn toàn mới và độc lập.
