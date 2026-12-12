@@ -1,4 +1,4 @@
-"""Streamlit app for single-house and batch Ames Housing predictions."""
+"""Ứng dụng Streamlit dự đoán giá nhà Ames theo căn lẻ hoặc tệp CSV."""
 
 import hashlib
 import re
@@ -14,8 +14,8 @@ TRAIN_PATH = SOURCE_DIR / "data" / "raw" / "train.csv"
 TEST_IDS_PATH = SOURCE_DIR / "data" / "processed" / "test_ids.csv"
 MODEL_PATH = SOURCE_DIR / "models" / "best_model.joblib"
 
-# Streamlit may start with app/ as its import root. Add 03_SourceCode so the
-# same command works from the repository root or from 03_SourceCode/.
+# Streamlit có thể đặt thư mục app/ làm gốc import. Thêm 03_SourceCode để lệnh
+# chạy được cả từ gốc repo lẫn từ thư mục 03_SourceCode/.
 if str(SOURCE_DIR) not in sys.path:
     sys.path.insert(0, str(SOURCE_DIR))
 
@@ -28,7 +28,7 @@ QUALITY_ORDER = ["None", "Po", "Fa", "TA", "Gd", "Ex"]
 
 @st.cache_data(show_spinner=False)
 def load_training_profile():
-    """Return defaults and input validation rules learned only from train."""
+    """Tạo giá trị mặc định và quy tắc kiểm tra chỉ từ tập train."""
     if not TRAIN_PATH.exists():
         raise FileNotFoundError(
             f"Không tìm thấy dữ liệu: {TRAIN_PATH}. "
@@ -88,13 +88,13 @@ def load_training_profile():
 
 
 def default_int(defaults, column, minimum, maximum):
-    """Clamp a training median to the valid range for a number widget."""
+    """Làm tròn trung vị train và giới hạn theo miền của ô nhập số."""
     value = int(round(float(defaults.get(column, minimum))))
     return max(minimum, min(maximum, value))
 
 
 def categorical_input(label, column, defaults, options, key):
-    """Show observed training categories, defaulting to the training mode."""
+    """Hiện các hạng mục có trong train và chọn mode làm mặc định."""
     choices = options.get(column, [])
     default = str(defaults.get(column, "None"))
     if default not in choices:
@@ -288,8 +288,8 @@ with single_tab:
         submitted = st.form_submit_button("Ước tính giá")
 
     if submitted:
-        # Start from a complete row with train-only defaults, then override the
-        # fields visible in the form so the fitted pipeline receives its schema.
+        # Tạo đủ một dòng từ mặc định train, rồi thay các trường người dùng nhập
+        # để pipeline nhận đúng schema.
         house = pd.DataFrame([train_defaults])
         user_values = {
             "OverallQual": overall_qual,
@@ -311,8 +311,8 @@ with single_tab:
         for column, value in user_values.items():
             house.loc[0, column] = value
 
-        # A zero area means the associated structure is absent, not a typical
-        # structure with its area changed to zero.
+        # Diện tích 0 nghĩa là không có kết cấu đó, không phải nhà thông thường
+        # có diện tích bị đặt về 0.
         if basement_area == 0:
             for column in (
                 "BsmtQual",
@@ -369,10 +369,9 @@ with batch_tab:
     st.subheader("Dự đoán nhiều căn từ tệp CSV")
     st.write(
         "Tải CSV có đủ các cột đặc trưng như `train.csv`; cột `Id` có thể giữ hoặc "
-        "bỏ. Không đưa `SalePrice` vào tệp. Các ô thiếu chỉ được giữ khi pipeline "
-        "có thể xử lý mà không mâu thuẫn với dấu hiệu có/không có cấu trúc nhà. "
-        "Các trường dùng để tạo diện tích, tuổi nhà và tiện ích phải có giá trị "
-        "để tránh tính nhầm ô trống thành 0."
+        "bỏ. Không đưa `SalePrice` vào tệp. Ô thiếu ở các trường pipeline xử lý "
+        "được phép; các trường dùng để tạo diện tích, tuổi nhà và tiện ích phải "
+        "có giá trị để tránh tính nhầm ô trống thành 0."
     )
     uploaded_file = st.file_uploader(
         "Chọn tệp CSV mã hóa UTF-8",

@@ -132,13 +132,13 @@ Notebook 01 đã chạy lại đủ 36 ô code, không có lỗi.
 **Đã hoàn tất các đầu việc app và Ch.5 hạn 11/12 trong repo:** app có tab dự đoán
 CSV hàng loạt, kiểm tra schema/giá trị và tải kết quả; cài đặt `requirements.txt`
 đã được xác nhận trong môi trường ảo mới; [nháp Ch.5 và tài liệu tham khảo](01_Report/Chuong_5_Ket_luan_va_tai_lieu_tham_khao.md).
-Rà soát bổ sung đã chặn ô thiếu ở 14 đầu vào tạo đặc trưng, số lẻ ở các mã/năm,
-tổ hợp năm–diện tích–gara mâu thuẫn và giá dự đoán không hợp lệ. Kiểm tra app gồm
-dự đoán lẻ, CSV hợp lệ và các trường hợp CSV thiếu cột, sai kiểu, Id lặp, ô trống
-quan trọng và thứ tự năm không hợp lý.
+Rà soát app kiểm tra ô trống ở 14 đầu vào tạo đặc trưng, số lẻ ở mã/năm và quan
+hệ diện tích ở với tầng 1. `YearRemodAdd > YrSold` được cảnh báo nhưng vẫn dự đoán;
+các thứ tự năm bất khả thi bị từ chối. Kiểm tra app gồm dự đoán lẻ, CSV hợp lệ và
+các trường hợp thiếu cột, sai kiểu, Id lặp, ô trống quan trọng.
 
 **Còn lại theo rubric/kế hoạch:** feature importance và phân tích lỗi ở notebook 02
-Mục 7; bản nháp Ch.1–4 và ghép thành báo cáo cuối 15–25 trang; slide 12–15 trang,
+Mục 7; bản nháp Ch.3–4 và ghép với Ch.1–2, Ch.5 thành báo cáo cuối 15–25 trang; slide 12–15 trang,
 video demo.
 
 #### Các mốc chung

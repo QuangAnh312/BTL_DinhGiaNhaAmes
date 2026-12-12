@@ -78,8 +78,9 @@ trong cùng một Pipeline. `best_model.joblib` có thể được nạp qua `pr
 5. **Giá trị mặc định của giao diện làm giảm mức cá nhân hóa.** Form đơn căn chỉ
    cho nhập 15 đặc trưng; các cột còn lại được điền bằng trung vị/mode của train.
    Đây là cách hoàn thiện demo, không thay thế bộ thông tin đầy đủ của căn nhà.
-   Với CSV, giá trị phân loại chưa thấy trong train hoặc số ngoài khoảng train
-   được cảnh báo; kết quả ở vùng đó vẫn cần được diễn giải thận trọng.
+    Với CSV, giá trị phân loại chưa thấy trong train hoặc số ngoài khoảng train
+    được cảnh báo; `YearRemodAdd > YrSold` cũng được cảnh báo nhưng không chặn dự đoán.
+    Kết quả ngoài phạm vi train vẫn cần được diễn giải thận trọng.
 
 ## 5.3. Hướng phát triển
 
@@ -107,9 +108,10 @@ lọc ba ngoại lai; tập test không được dùng để tạo các mặc đ
 một căn**, người dùng nhập 15 đặc trưng và nhận giá dự đoán theo USD. Ở tab
 **Dự đoán hàng loạt từ CSV**, tệp UTF-8 cần có đủ 79 đặc trưng như schema của
 `train.csv`; `Id` được phép có hoặc không và `SalePrice` không được có. App kiểm
-tra schema, ID, kiểu và miền giá trị, cảnh báo ô thiếu ở trường pipeline có thể
-xử lý hoặc giá trị nằm ngoài phạm vi train, từ chối ô thiếu ở đầu vào cần cho
-feature engineering, hiển thị phần xem trước và cho tải kết quả. Quy trình này giúp
+tra schema, ID, kiểu và miền giá trị, cảnh báo ô thiếu pipeline có thể xử lý,
+giá trị ngoài phạm vi train và `YearRemodAdd > YrSold`; từ chối ô thiếu ở đầu vào
+cần cho feature engineering cùng các thứ tự năm bất khả thi. App hiển thị phần xem
+trước và cho tải kết quả. Quy trình này giúp
 nhận biết lỗi đầu vào; nó không loại bỏ sai số vốn có của mô hình.
 
 **Nguồn số liệu nội bộ:** [Notebook 02, Mục 4–6](../03_SourceCode/notebooks/02_Modeling_Evaluation.ipynb),
@@ -141,15 +143,16 @@ https://scikit-learn.org/stable/common_pitfalls.html
 1.9.1 User Guide*.
 https://scikit-learn.org/stable/modules/compose.html
 
-[7] scikit-learn Developers. *Cross-validation — scikit-learn 1.9.1 User Guide*.
+[7] scikit-learn Developers. *Cross-validation: evaluating estimator performance —
+scikit-learn 1.9.1 User Guide*.
 https://scikit-learn.org/stable/modules/cross_validation.html
 
 [8] scikit-learn Developers. *Tuning the hyper-parameters of an estimator —
 scikit-learn 1.9.1 User Guide*.
 https://scikit-learn.org/stable/modules/grid_search.html
 
-[9] scikit-learn Developers. *Cross-validation: evaluating estimator
-performance — scikit-learn 1.9.1 User Guide*.
+[9] scikit-learn Developers. *Metrics and scoring: quantifying the quality of
+predictions — scikit-learn 1.9.1 User Guide*.
 https://scikit-learn.org/stable/modules/model_evaluation.html
 
 [10] scikit-learn Developers. *cross_val_predict — scikit-learn 1.9.1 API

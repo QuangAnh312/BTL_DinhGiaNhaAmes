@@ -1,4 +1,4 @@
-"""Validate CSV input for the Streamlit batch prediction page."""
+"""Kiểm tra CSV Ames trước khi gửi dữ liệu vào mô hình."""
 
 import csv
 import io
@@ -8,12 +8,11 @@ import pandas as pd
 
 
 class BatchInputError(ValueError):
-    """Raised when a batch CSV cannot be passed safely to the model."""
+    """Lỗi đầu vào khiến không thể dự đoán an toàn."""
 
 
-# FeatureAdder runs before the pipeline's general imputers. These inputs must
-# be present so derived areas, ages, counts, and flags are not silently built
-# by treating an unknown value as zero.
+# FeatureAdder chạy trước bước điền khuyết chung. Thiếu các cột này sẽ bị hiểu
+# nhầm thành 0 khi tính diện tích, tuổi nhà, số lượng và cờ tiện ích.
 FEATURE_ADDER_REQUIRED = (
     "1stFlrSF",
     "2ndFlrSF",
@@ -31,26 +30,9 @@ FEATURE_ADDER_REQUIRED = (
     "Fireplaces",
 )
 
-# FeatureAdder converts these categorical year/code inputs to integer strings.
-# Reject fractions instead of letting int() truncate them without notice.
+# Các mã và năm này phải nguyên; FeatureAdder chuyển mã phân loại sang chuỗi
+# nguyên, nên cần chặn số lẻ trước khi bị cắt phần thập phân.
 INTEGER_FEATURES = ("MSSubClass", "MoSold", "YrSold", "YearBuilt", "YearRemodAdd")
-
-STRUCTURE_INDICATORS = (
-    (
-        "tầng hầm",
-        "BsmtQual",
-        (
-            "TotalBsmtSF",
-            "BsmtFinSF1",
-            "BsmtFinSF2",
-            "BsmtUnfSF",
-            "BsmtFullBath",
-            "BsmtHalfBath",
-        ),
-    ),
-    ("gara", "GarageType", ("GarageCars", "GarageArea")),
-    ("lò sưởi", "FireplaceQu", ("Fireplaces",)),
-)
 
 
 def _short_list(values, limit=8):
@@ -62,7 +44,7 @@ def _short_list(values, limit=8):
 
 
 def _source_rows(mask, limit=5):
-    """Return one-based CSV data row numbers (header is row 1)."""
+    """Đổi chỉ số dòng DataFrame thành số dòng CSV (tiêu đề là dòng 1)."""
     return [int(index) + 2 for index in mask[mask].index[:limit]]
 
 
@@ -74,17 +56,16 @@ def _strip_text(value):
 
 
 def validate_batch_csv(payload, profile):
-    """Parse and validate a UTF-8 Ames CSV.
+    """Đọc và kiểm tra CSV UTF-8 theo schema train.
 
-    Required model features must be present. Blank feature cells are allowed
-    only where feature engineering and the fitted pipeline can handle them;
-    inputs used to create derived features are required. ``Id`` is optional and
-    retained in the result when present. The target is rejected to prevent
-    accidental target leakage into an inference request.
+    Chặn sai schema, kiểu dữ liệu và các tổ hợp năm không thể có. Cảnh báo
+    giá trị ngoài miền train hoặc năm sửa sau năm bán. Chỉ cho phép ô trống ở
+    cột mà pipeline đã có quy tắc điền khuyết; các đầu vào tạo đặc trưng phải có.
+    ``Id`` không bắt buộc và được giữ làm nhãn kết quả khi có. ``SalePrice`` bị
+    từ chối để tránh đưa nhãn thật vào dữ liệu dự đoán.
 
-    Returns ``(features, row_labels, warnings)``. ``features`` is ordered to
-    match the fitted training schema and ``row_labels`` is either the validated
-    Id column or one-based input row numbers.
+    Trả về ``(features, row_labels, warnings)``; đặc trưng đã xếp theo đúng
+    thứ tự train, nhãn dòng là ``Id`` hoặc số thứ tự từ 1.
     """
     if not isinstance(payload, bytes) or not payload.strip():
         raise BatchInputError("Tệp CSV đang trống hoặc không đọc được.")
@@ -104,7 +85,7 @@ def validate_batch_csv(payload, profile):
         raise BatchInputError(f"Không đọc được hàng tiêu đề CSV: {error}") from error
 
     columns = [str(column).strip() for column in header]
-    if not columns or all(not column for column in columns):
+    if not columns:
         raise BatchInputError("CSV chưa có tên cột.")
     blank_columns = [str(index + 1) for index, name in enumerate(columns) if not name]
     if blank_columns:
@@ -125,8 +106,8 @@ def validate_batch_csv(payload, profile):
     except (pd.errors.ParserError, UnicodeDecodeError, ValueError) as error:
         raise BatchInputError(f"Không phân tích được CSV: {error}") from error
 
-    # Pandas may normalize duplicate header names while parsing; use the raw,
-    # already validated names so schema checks report the actual upload.
+    # Pandas tự đổi tên tiêu đề trùng; khôi phục tiêu đề gốc đã kiểm tra để
+    # báo đúng schema mà người dùng tải lên.
     frame.columns = columns
     if frame.empty:
         raise BatchInputError("CSV chỉ có tiêu đề, chưa có dòng dữ liệu để dự đoán.")
@@ -215,9 +196,7 @@ def validate_batch_csv(payload, profile):
         features[column] = numeric
 
     missing_derived = [
-        column
-        for column in FEATURE_ADDER_REQUIRED
-        if column in features.columns and features[column].isna().any()
+        column for column in FEATURE_ADDER_REQUIRED if features[column].isna().any()
     ]
     if missing_derived:
         affected_rows = _source_rows(
@@ -230,8 +209,6 @@ def validate_batch_csv(payload, profile):
         )
 
     for column in INTEGER_FEATURES:
-        if column not in features.columns:
-            continue
         values = features[column]
         fractional = values.notna() & (values % 1 != 0)
         if fractional.any():
@@ -240,6 +217,7 @@ def validate_batch_csv(payload, profile):
                 f"{_short_list(_source_rows(fractional))}."
             )
 
+    # Tổng diện tích ở phải bao gồm ít nhất tầng 1.
     area_order = (
         features["GrLivArea"].notna()
         & features["1stFlrSF"].notna()
@@ -249,14 +227,6 @@ def validate_batch_csv(payload, profile):
         raise BatchInputError(
             "GrLivArea không thể nhỏ hơn 1stFlrSF ở dòng CSV: "
             f"{_short_list(_source_rows(area_order))}."
-        )
-
-    garage_mismatch = features["GarageCars"].gt(0) != features["GarageArea"].gt(0)
-    if garage_mismatch.any():
-        raise BatchInputError(
-            "GarageCars và GarageArea phải cùng thể hiện có hoặc không có gara; "
-            "lỗi ở dòng CSV: "
-            f"{_short_list(_source_rows(garage_mismatch))}."
         )
 
     for column in profile["categorical_columns"]:
@@ -273,37 +243,30 @@ def validate_batch_csv(payload, profile):
                 "cho giá trị này."
             )
 
-    # Missing categorical descriptions mean "no structure" in MissingHandler.
-    # Reject rows where measured areas/counts show the structure exists, or a
-    # stated structure has a blank numeric field that would be filled with zero.
-    for structure_name, category_column, numeric_columns in STRUCTURE_INDICATORS:
-        category = features[category_column].astype("string").str.strip().str.casefold()
-        category_absent = category.isna() | category.eq("none")
-        numeric = features.loc[:, numeric_columns]
-        numeric_present = numeric.fillna(0).gt(0).any(axis=1)
-        numeric_missing = numeric.isna().any(axis=1)
-        contradictory = (category_absent == numeric_present) | (
-            ~category_absent & numeric_missing
+    # Năm xây sau năm bán hoặc năm sửa trước năm xây là bất khả thi. Năm sửa sau
+    # năm bán vẫn có trong dữ liệu Ames, nên chỉ cảnh báo để tiếp tục cả tệp.
+    future_remodel = features["YearRemodAdd"] > features["YrSold"]
+    if future_remodel.any():
+        row_values = (
+            row_labels[future_remodel].tolist()
+            if row_labels.name == "Id"
+            else _source_rows(future_remodel)
         )
-        if contradictory.any():
-            raise BatchInputError(
-                f"Thông tin về {structure_name} mâu thuẫn với diện tích/số lượng "
-                f"hoặc có ô trống cần kiểm tra ở dòng CSV: "
-                f"{_short_list(_source_rows(contradictory))}."
-            )
+        row_label = "Id" if row_labels.name == "Id" else "dòng CSV"
+        warnings.append(
+            f"YearRemodAdd > YrSold tại {row_label}: "
+            f"{_short_list(row_values)}; vẫn tiếp tục dự đoán."
+        )
 
-    # Catch impossible chronological combinations after required years are known.
-    if {"YearBuilt", "YearRemodAdd", "YrSold"} <= set(features.columns):
-        invalid_years = (
-            (features["YearBuilt"] > features["YrSold"])
-            | (features["YearRemodAdd"] < features["YearBuilt"])
-            | (features["YearRemodAdd"] > features["YrSold"])
-        ).fillna(False)
-        if invalid_years.any():
-            raise BatchInputError(
-                "Năm xây, năm sửa và năm bán không theo thứ tự hợp lý ở dòng CSV: "
-                f"{_short_list(_source_rows(invalid_years))}."
-            )
+    invalid_years = (
+        (features["YearBuilt"] > features["YrSold"])
+        | (features["YearRemodAdd"] < features["YearBuilt"])
+    ).fillna(False)
+    if invalid_years.any():
+        raise BatchInputError(
+            "Năm xây không thể sau năm bán hoặc năm sửa trước năm xây; "
+            f"lỗi ở dòng CSV: {_short_list(_source_rows(invalid_years))}."
+        )
 
     missing_count = int(features.isna().sum().sum())
     if missing_count:

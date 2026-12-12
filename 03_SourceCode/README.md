@@ -108,11 +108,10 @@ App có hai tab:
 - **Dự đoán hàng loạt:** tải CSV UTF-8 có đủ 79 đặc trưng theo schema của
   `train.csv`; `Id` được phép có hoặc không. App kiểm tra tiêu đề trống/trùng,
   cột thiếu/thừa, không nhận `SalePrice`, kiểm tra `Id` nguyên dương và duy nhất,
-  giá trị số hữu hạn/không âm, số nguyên ở các mã/năm, thứ tự năm xây–sửa–bán,
-  diện tích ở không nhỏ hơn tầng 1 và tính nhất quán có/không có gara.
-  Ô thiếu ở các trường pipeline xử lý an toàn được cho phép nếu không mâu thuẫn
-  với dấu hiệu có/không có cấu trúc nhà; các đầu vào cần cho feature engineering
-  phải có giá trị. Giá trị phân loại chưa thấy và
+  giá trị số hữu hạn/không âm, số nguyên ở các mã/năm, thứ tự năm xây/sửa và
+  diện tích ở không nhỏ hơn tầng 1. Trường hợp `YearRemodAdd > YrSold` được cảnh
+  báo nhưng vẫn dự đoán. Ô thiếu ở các trường pipeline xử lý được phép; các đầu
+  vào cần cho feature engineering phải có giá trị. Giá trị phân loại chưa thấy và
   giá trị số ngoài khoảng train được cảnh báo để người dùng cân nhắc trước khi
   dùng kết quả.
 
@@ -127,14 +126,14 @@ Tệp phải có đúng các đặc trưng mô hình đã thấy khi huấn luy�
 theo thứ tự bất kỳ. App tự xếp lại theo schema chuẩn. Nếu thiếu hẳn một đặc trưng,
 có cột lạ hoặc chứa `SalePrice`, app dừng và nêu lỗi để tránh dự đoán dựa trên
 một dòng mặc định không đầy đủ. Ô thiếu ở trường pipeline xử lý an toàn được cho
-phép khi không mâu thuẫn với dấu hiệu có/không có tầng hầm, gara hoặc lò sưởi.
-Riêng các đầu vào dùng để tạo tổng diện tích, tuổi nhà, số phòng tắm,
+phép. Riêng các đầu vào dùng để tạo tổng diện tích, tuổi nhà, số phòng tắm,
 diện tích hiên/sân và cờ tiện ích phải có giá trị: `1stFlrSF`, `2ndFlrSF`,
 `YearBuilt`, `YearRemodAdd`, `YrSold`, `FullBath`, `HalfBath`, `OpenPorchSF`,
 `EnclosedPorch`, `3SsnPorch`, `ScreenPorch`, `WoodDeckSF`, `PoolArea`,
 `Fireplaces`. Các cột mã/năm `MSSubClass`, `MoSold`, `YrSold`, `YearBuilt`,
-`YearRemodAdd` phải là số nguyên. Dòng CSV có Id lặp, Id không phải số nguyên dương, số không hợp lệ,
-giá trị âm hoặc mốc năm không hợp lý cũng bị từ chối.
+`YearRemodAdd` phải là số nguyên. Dòng CSV có Id lặp, Id không phải số nguyên dương,
+số không hợp lệ, giá trị âm, năm xây sau năm bán hoặc năm sửa trước năm xây cũng
+bị từ chối. Năm sửa sau năm bán chỉ được cảnh báo; các dòng vẫn được dự đoán.
 
 Chạy từ `03_SourceCode`:
 
