@@ -16,8 +16,11 @@ Hệ thống pipeline học máy hoàn chỉnh cho bài toán định giá bất
 ├── models/
 │   └── best_model.joblib                   # Pipeline tối ưu đã huấn luyện (Lasso)
 ├── train/
-│   ├── train_demo.py                       # Script so sánh 7 mô hình qua 5-Fold CV & xuất joblib
+│   ├── train_demo.py                       # Fit lại Lasso đã tuning và xuất best_model.joblib
 │   └── analyze_oof.py                      # Phân tích OOF Lasso trên train, không đánh giá test
+├── tests/
+│   ├── test_analysis.py                    # Kiểm thử OOF và sai số theo nhóm
+│   └── test_predict.py                     # Kiểm thử predict.py (CSV, dict, thiếu cột, nhãn lạ, NaN)
 ├── notebooks/
 │   ├── 01_EDA_Preprocessing.ipynb          # Khám phá dữ liệu và tiền xử lý (Tuấn Anh)
 │   ├── 02_Modeling_Evaluation.ipynb        # Đánh giá mô hình & 5-Fold CV (Hinh)
@@ -78,16 +81,16 @@ pip install -r requirements.txt
 
 ## 4. Hướng dẫn sử dụng
 
-### 4.1. Huấn luyện và so sánh mô hình (`train/train_demo.py`)
+### 4.1. Huấn luyện mô hình cuối (`train/train_demo.py`)
 
-Chạy đánh giá so sánh 7 mô hình bằng **5-Fold Cross Validation** trên tập train và lưu mô hình tối ưu vào `models/best_model.joblib`:
+Notebook 02 thực hiện so sánh 7 mô hình, tuning bằng CV và chọn Lasso với
+`alpha=0.0006812920690579608`, `ordinal=False` (`"passthrough"`). Script này fit lại đúng
+cấu hình đã chọn trên tập train cố định (sau khi bỏ 3 ngoại lai) rồi lưu
+`models/best_model.joblib`, không chạm vào tập test:
 
 ```bash
-# Chạy với mã hóa thứ bậc Ordinal (mặc định: Lasso RMSLE 0.1086, Ridge 0.1101)
+# Chạy từ 03_SourceCode; dùng đúng tham số đã chốt ở notebook 02 Mục 4–6
 python train/train_demo.py
-
-# Chạy với "passthrough" ở bước ordinal để one-hot toàn bộ cột chất lượng
-python train/train_demo.py --no-ordinal
 ```
 
 ### 4.2. Khám phá và đánh giá trên Notebook (`notebooks/02_Modeling_Evaluation.ipynb`)
@@ -154,7 +157,7 @@ top20 = worst_predictions(errors, n=20)
 tự/index sau khi lọc ngoại lai. Cách chuẩn bị dữ liệu, mô tả cột và kết quả lần chạy
 nằm trong [tài liệu bàn giao OOF](../01_Report/HoangAnh/Phan_tich_OOF_Lasso.md).
 
-Kiểm tra phần phân tích từ `03_SourceCode`:
+Kiểm tra tự động toàn bộ module phân tích (`test_analysis.py`) và suy luận (`test_predict.py`) từ `03_SourceCode`:
 
 ```bash
 python -m unittest discover -s tests -v
