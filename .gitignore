@@ -17,9 +17,6 @@ env/
 03_SourceCode/data/raw/*
 !03_SourceCode/data/raw/.gitkeep
 
-# Video (dung lượng lớn, nộp riêng)
-04_Video_Demo/*.mp4
-
 # OS / IDE
 .DS_Store
 Thumbs.db
@@ -28,9 +25,6 @@ Thumbs.db
 
 # Office temp
 ~$*
-
-# Bản Word cá nhân; bản Markdown được dùng để ghép báo cáo
-01_Report/HoangAnh/Ch3_Ch4_nhap.docx
 
 # Nguồn LaTeX của báo cáo (chỉ nộp PDF) + file sinh khi biên dịch
 01_Report/**/*.tex
