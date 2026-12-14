@@ -1,6 +1,6 @@
 """Hàm vẽ biểu đồ đánh giá mô hình 4 góc phục vụ báo cáo và phân tích lỗi.
 
-Dùng cho mô hình cuối sau khi tuning (phần của Quang Anh).
+Dùng cho mô hình cuối sau khi tuning.
 """
 
 import matplotlib.pyplot as plt

@@ -35,7 +35,7 @@ from src.data import (  # noqa: E402
 )
 from src.pipeline import build_pipeline, get_models  # noqa: E402
 
-OUTPUT_DIR = ROOT.parent / "01_Report" / "HoangAnh" / "OOF_Lasso"
+OUTPUT_DIR = ROOT.parent / "01_Report" / "ket_qua_phan_tich" / "OOF_Lasso"
 
 
 def main():

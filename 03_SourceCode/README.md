@@ -22,9 +22,8 @@ Hệ thống pipeline học máy hoàn chỉnh cho bài toán định giá bất
 │   ├── test_analysis.py                    # Kiểm thử OOF và sai số theo nhóm
 │   └── test_predict.py                     # Kiểm thử predict.py (CSV, dict, thiếu cột, nhãn lạ, NaN)
 ├── notebooks/
-│   ├── 01_EDA_Preprocessing.ipynb          # Khám phá dữ liệu và tiền xử lý (Tuấn Anh)
-│   ├── 02_Modeling_Evaluation.ipynb        # Đánh giá mô hình & 5-Fold CV (Hinh)
-│   └── drafts/                             # Bản nháp thử nghiệm đặc trưng
+│   ├── 01_EDA_Preprocessing.ipynb          # Khám phá dữ liệu và tiền xử lý
+│   └── 02_Modeling_Evaluation.ipynb        # Pipeline, so sánh mô hình, CV, tuning, đánh giá test
 ├── src/
 │   ├── __init__.py                         # Export module dùng chung
 │   ├── data.py                             # Hàm nạp, chia train/test cố định, remove_outliers()
@@ -39,8 +38,6 @@ Hệ thống pipeline học máy hoàn chỉnh cho bài toán định giá bất
 ├── .flake8                                 # Cấu hình kiểm tra chuẩn PEP8
 └── requirements.txt                        # Danh sách thư viện cần thiết
 ```
-
-*Tài liệu kỹ thuật và biên bản họp được lưu trữ tại thư mục `docs/` ở gốc dự án (ví dụ: `docs/Demo.md`, `docs/Bien_ban_hop_25_11.md`).*
 
 ---
 
@@ -190,7 +187,7 @@ random_state=42)`. Mỗi căn train được dự đoán bởi mô hình không 
 imputer, encoder và scaler được fit riêng trong từng fold. Dự đoán đã ở thang USD
 nhờ `TransformedTargetRegressor`.
 
-Kết quả được ghi vào `01_Report/HoangAnh/OOF_Lasso/`: dự đoán và phần dư theo Id,
+Kết quả được ghi vào `01_Report/ket_qua_phan_tich/OOF_Lasso/`: dự đoán và phần dư theo Id,
 sai số theo `Neighborhood`, `OverallQual`, khoảng giá thật, top 20 sai số tuyệt đối,
 chỉ số OOF, RMSLE từng fold và biểu đồ phần dư. Không đánh giá test hoặc ghi đè
 `best_model.joblib`.
@@ -209,8 +206,7 @@ top20 = worst_predictions(errors, n=20)
 ```
 
 `pipeline` là Pipeline đầy đủ của nhóm; `X_train`, `y_train` và `ids` cần cùng thứ
-tự/index sau khi lọc ngoại lai. Cách chuẩn bị dữ liệu, mô tả cột và kết quả lần chạy
-nằm trong [tài liệu bàn giao OOF](../01_Report/HoangAnh/Phan_tich_OOF_Lasso.md).
+tự/index sau khi lọc ngoại lai.
 
 Kiểm thử tự động phần phân tích (`test_analysis.py`) và suy luận (`test_predict.py`) từ `03_SourceCode`:
 
@@ -230,10 +226,8 @@ Mục 7 dùng `final_model` và `y_pred_test` của Mục 6 để giải thích 
 - Dùng lại hàm phần dư, sai số theo nhóm và top sai số để phân tích 292 căn test,
   ghép đặc điểm gốc cho 5 căn có sai số log lớn nhất ở Mục 6.
 
-Bảng lưu ở `01_Report/HoangAnh/Phan_tich_cuoi/`, ba hình `model_04_...` đến
+Bảng lưu ở `01_Report/ket_qua_phan_tich/Phan_tich_cuoi/`, ba hình `model_04_...` đến
 `model_06_...` lưu trong `01_Report/figures/`.
-[Tài liệu bàn giao Mục 7](../01_Report/HoangAnh/Phan_tich_mo_hinh_cuoi.md)
-giải thích cách đọc kết quả và các giới hạn diễn giải.
 
 Chạy notebook bằng **Restart & Run All** để thực thi các mục theo thứ tự.
 Các phép xáo trộn trên test chỉ là hậu kiểm mô hình đã cố định, không dùng để
