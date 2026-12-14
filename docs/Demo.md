@@ -85,14 +85,14 @@ Thực hiện các lệnh sau từ thư mục `03_SourceCode/`:
 ```bash
 cd 03_SourceCode
 
-# 1. Huấn luyện, so sánh 7 mô hình qua 5-Fold CV và lưu models/best_model.joblib
+# 1. Huấn luyện lại mô hình cuối (Lasso alpha≈0.000681, ordinal="passthrough") và lưu models/best_model.joblib
 python train/train_demo.py
 
-# 2. Thử nghiệm chế độ giữ cột chất lượng ở dạng one-hot (passthrough)
-python train/train_demo.py --no-ordinal
-
-# 3. Chạy thử suy luận từ mô hình đã đóng gói
+# 2. Chạy thử suy luận từ mô hình đã đóng gói
 python predict.py --input data/raw/train.csv --output du_doan_thu.csv
+
+# 3. Chạy toàn bộ bộ test tự động (test_analysis & test_predict)
+python -m unittest discover -s tests -v
 
 # 4. Kiểm tra chuẩn định dạng PEP8
 black --check .
