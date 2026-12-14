@@ -110,6 +110,8 @@ def predict(
 
 
 def main() -> None:
+    # Console Windows mặc định không phải UTF-8 -> in tiếng Việt sẽ lỗi, nên ép UTF-8
+    sys.stdout.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(
         description="Dự đoán giá nhà Ames Housing bằng mô hình tối ưu"
     )

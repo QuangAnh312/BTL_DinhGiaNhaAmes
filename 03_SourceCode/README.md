@@ -18,6 +18,9 @@ Hệ thống pipeline học máy hoàn chỉnh cho bài toán định giá bất
 ├── train/
 │   ├── train_demo.py                       # Fit lại Lasso đã tuning và xuất best_model.joblib
 │   └── analyze_oof.py                      # Phân tích OOF Lasso trên train, không đánh giá test
+├── tests/
+│   ├── test_analysis.py                    # Kiểm thử OOF và sai số theo nhóm
+│   └── test_predict.py                     # Kiểm thử predict.py (CSV, dict, thiếu cột, nhãn lạ, NaN)
 ├── notebooks/
 │   ├── 01_EDA_Preprocessing.ipynb          # Khám phá dữ liệu và tiền xử lý (Tuấn Anh)
 │   ├── 02_Modeling_Evaluation.ipynb        # Đánh giá mô hình & 5-Fold CV (Hinh)
@@ -209,7 +212,7 @@ top20 = worst_predictions(errors, n=20)
 tự/index sau khi lọc ngoại lai. Cách chuẩn bị dữ liệu, mô tả cột và kết quả lần chạy
 nằm trong [tài liệu bàn giao OOF](../01_Report/HoangAnh/Phan_tich_OOF_Lasso.md).
 
-Kiểm tra phần phân tích từ `03_SourceCode`:
+Kiểm thử tự động phần phân tích (`test_analysis.py`) và suy luận (`test_predict.py`) từ `03_SourceCode`:
 
 ```bash
 python -m unittest discover -s tests -v
